@@ -1,0 +1,27 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_PROXY_HOPS=1
+      - N8N_EDITOR_BASE_URL=https://${CODESPACE_NAME}-5678.app.github.dev
+      - WEBHOOK_URL=https://${CODESPACE_NAME}-5678.app.github.dev/
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy
+    environment:
+      - CONTAINERS=1
+      - POST=1
+      - ALLOW_RESTARTS=1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  vm-test:
+    image: nginx:alpine
+    container_name: vm-test
+
+volumes:
+  n8n_data:
